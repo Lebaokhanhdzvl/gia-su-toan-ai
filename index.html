@@ -3,703 +3,652 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gia Sư Toán AI - Lê Bảo Khánh</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <title>AIgiaitoansieucap</title>
   <style>
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22c55e;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 18px; margin: 0; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input, textarea, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { filter: brightness(1.08); }
+    .btn-primary { background: var(--accent); border-color: transparent; }
+    .btn-danger { background: var(--danger); border-color: transparent; }
+    .btn-ok { background: var(--accent-2); color: #052e16; border-color: transparent; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-admin {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid var(--gold);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+    }
+    .badge-vice {
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border: 1px solid #818cf8;
+    }
+    .badge-user {
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+    main { max-width: 980px; margin: 18px auto; padding: 0 14px 40px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab.active { background: var(--accent); border-color: transparent; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .chat-box {
+      min-height: 240px;
+      max-height: 460px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      background: var(--panel-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .msg { padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; max-width: 88%; }
+    .msg.user { background: var(--accent); align-self: flex-end; }
+    .msg.bot { background: #273549; align-self: flex-start; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .chip { font-size: 13px; padding: 6px 10px; background: var(--panel-2); }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    .row input { flex: 1; }
+    .stack { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    .log-item {
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: 100%; max-width: 420px; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
-  <!-- Thanh trên cùng -->
-  <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+<body>
+  <header>
+    <div class="brand">
       <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold">π</span>
-          <h1 id="app-title" class="text-lg font-bold text-slate-900">Gia Sư Toán AI (Lớp 1 - 12)</h1>
-        </div>
-        <p id="author-header" class="text-xs text-slate-500 mt-0.5">
-          Tạo bởi Lê Bảo Khánh • Năm sinh: 2013 • Chữ ký: Khánh
-        </p>
+        <h1>π AIgiaitoansieucap</h1>
+        <small>Lê Bảo Khánh (2013) • Chữ ký: Khánh</small>
       </div>
-
-      <div class="flex items-center gap-2">
-        <label for="grade-select" class="text-xs font-medium text-slate-600">Cấp lớp:</label>
-        <select id="grade-select" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-
-        <button id="share-btn" type="button" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-3 py-1.5 cursor-pointer transition">
-          Chia sẻ link
-        </button>
-      </div>
+    </div>
+    <div class="controls">
+      <select id="gradeSelect" title="Chọn cấp lớp">
+        <option value="8" selected>Lớp 8</option>
+        <option value="6">Lớp 6</option><option value="7">Lớp 7</option>
+        <option value="9">Lớp 9</option><option value="10">Lớp 10</option>
+        <option value="11">Lớp 11</option><option value="12">Lớp 12</option>
+      </select>
+      <button id="shareBtn">Chia sẻ link</button>
+      <span id="userBadgeWrap"></span>
+      <button id="authOpenBtn" class="btn-primary">Đăng nhập / Đăng ký</button>
+      <button id="logoutBtn" class="hidden">Đăng xuất</button>
     </div>
   </header>
 
-  <!-- Điều hướng tab -->
-  <nav class="bg-white border-b border-slate-200 px-4">
-    <div class="max-w-6xl mx-auto flex gap-1 overflow-x-auto">
-      <button type="button" data-tab="chat" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 cursor-pointer whitespace-nowrap">
-        Hỏi đáp &amp; Giải toán
-      </button>
-      <button type="button" data-tab="customize" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap">
-        Chỉnh sửa AI
-      </button>
-      <button type="button" data-tab="feedback" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap">
-        Góp ý
-      </button>
-      <button type="button" data-tab="admin" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap">
-        Hộp thư Admin
-      </button>
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-tab="solve">Giải toán</button>
+      <button class="tab" data-tab="practice">Luyện tập nhanh</button>
+      <button class="tab" data-tab="feedback">Góp ý</button>
+      <button class="tab hidden" id="tabPassword" data-tab="password">Đổi mật khẩu</button>
+      <button class="tab hidden" id="tabInbox" data-tab="inbox">Hộp thư Admin</button>
+      <button class="tab hidden" id="tabUsers" data-tab="users">Quản lý thành viên</button>
     </div>
-  </nav>
 
-  <!-- Nội dung chính -->
-  <main class="max-w-6xl w-full mx-auto flex-1 p-4 flex flex-col">
-    <!-- TAB 1: CHAT -->
-    <section id="tab-chat" class="tab-panel flex-1 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="px-4 py-3 bg-indigo-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div id="ai-name-badge" class="text-sm font-bold text-indigo-900">Gia Sư Toán Khánh</div>
-          <div id="ai-greeting-text" class="text-xs text-indigo-700">Chào bạn! Hãy gửi bài toán từ lớp 1 đến 12 hoặc chụp ảnh đề bài để mình giải chi tiết nhé.</div>
-        </div>
-        <button id="clear-chat-btn" type="button" class="text-xs px-2.5 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer">
-          Xóa lịch sử chat
-        </button>
+    <section id="panel-solve" class="card">
+      <div id="chatBox" class="chat-box"></div>
+      <div class="chips">
+        <button class="chip" data-q="1+1">1+1</button>
+        <button class="chip" data-q="(15 + 25) / 4">(15 + 25) / 4</button>
+        <button class="chip" data-q="2^5 + 10">2^5 + 10</button>
+        <button class="chip" data-q="2x + 4 = 10">2x + 4 = 10</button>
+        <button class="chip" data-q="hằng đẳng thức">Hằng đẳng thức</button>
+        <button class="chip" data-q="pytago">Pytago</button>
       </div>
-
-      <!-- Khung hiển thị tin nhắn -->
-      <div id="chat-messages" class="relative z-20 flex-1 p-4 space-y-4 overflow-y-auto min-h-[300px] max-h-[55vh] bg-white"></div>
-
-      <!-- Câu hỏi gợi ý nhanh -->
-      <div id="quick-prompts" class="relative z-20 px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap gap-2">
-        <button type="button" data-prompt="Giải phương trình: 2x^2 - 5x + 3 = 0" class="quick-prompt-btn relative z-20 pointer-events-auto cursor-pointer rounded-full border border-slate-300 bg-white hover:border-indigo-500 hover:bg-indigo-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition">
-          Giải phương trình: $2x^2 - 5x + 3 = 0$
-        </button>
-        <button type="button" data-prompt="Tính tích phân từ 0 đến 2 của (2x + 1)dx" class="quick-prompt-btn relative z-20 pointer-events-auto cursor-pointer rounded-full border border-slate-300 bg-white hover:border-indigo-500 hover:bg-indigo-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition">
-          Tính tích phân $\int_0^2 (2x + 1)dx$
-        </button>
-        <button type="button" data-prompt="Giải thích định lý Pytago dễ hiểu cho học sinh" class="quick-prompt-btn relative z-20 pointer-events-auto cursor-pointer rounded-full border border-slate-300 bg-white hover:border-indigo-500 hover:bg-indigo-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition">
-          Giải thích định lý Pytago dễ hiểu
-        </button>
-      </div>
-
-      <!-- Xem trước ảnh đính kèm -->
-      <div id="image-preview-box" class="hidden px-4 py-2 bg-amber-50 border-t border-amber-200 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <img id="image-preview-img" src="" alt="Ảnh bài toán" class="h-14 w-14 object-cover rounded-lg border border-amber-300" />
-          <span class="text-xs font-medium text-amber-900">Đã đính kèm ảnh bài toán. Bạn có thể bấm Gửi ngay hoặc thêm ghi chú.</span>
-        </div>
-        <button id="remove-image-btn" type="button" class="text-xs px-2.5 py-1 rounded bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 cursor-pointer">
-          Bỏ ảnh
-        </button>
-      </div>
-
-      <!-- Ô nhập liệu + chụp/tải ảnh -->
-      <form id="chat-form" class="p-3 border-t border-slate-200 bg-white flex flex-wrap items-center gap-2">
-        <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
-        <input id="upload-input" type="file" accept="image/*" class="hidden" />
-
-        <button id="camera-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
-          Chụp ảnh
-        </button>
-        <button id="upload-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
-          Tải ảnh
-        </button>
-
-        <input id="chat-input" type="text" placeholder="Nhập đề bài toán (Lớp 1 - 12)..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-
-        <button id="send-btn" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
-          Gửi
-        </button>
-      </form>
-
-      <footer id="author-footer" class="px-4 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 text-center">
-        Tạo bởi Lê Bảo Khánh • Năm sinh: 2013 • Chữ ký: Khánh
-      </footer>
-    </section>
-
-    <!-- TAB 2: CHỈNH SỬA AI -->
-    <section id="tab-customize" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-      <h2 class="text-base font-bold text-slate-900">Tùy chỉnh AI &amp; Thông tin người tạo</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên AI</label>
-          <input id="cfg-ai-name" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Phong cách giảng dạy</label>
-          <input id="cfg-style" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên người tạo</label>
-          <input id="cfg-author" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Chữ ký</label>
-          <input id="cfg-signature" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Lời chào</label>
-        <input id="cfg-greeting" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Hướng dẫn hệ thống thêm cho AI</label>
-        <textarea id="cfg-prompt" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
-      </div>
-      <div class="flex items-center gap-3">
-        <button id="save-cfg-btn" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
-          Lưu cấu hình AI
-        </button>
-        <span id="cfg-status" class="text-xs text-emerald-600 font-medium"></span>
+      <div class="row">
+        <input id="questionInput" placeholder="Nhập phép tính, phương trình hoặc từ khóa công thức..." />
+        <button id="sendBtn" class="btn-primary">Giải</button>
+        <button id="speakBtn" title="Đọc đáp án">🔊</button>
+        <button id="clearChatBtn">Xóa</button>
       </div>
     </section>
 
-    <!-- TAB 3: GÓP Ý -->
-    <section id="tab-feedback" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 max-w-2xl space-y-4">
-      <h2 class="text-base font-bold text-slate-900">Gửi ý kiến cho Admin</h2>
-      <p class="text-xs text-slate-500">Ý kiến của bạn sẽ được lưu để Admin đọc và cải thiện ứng dụng.</p>
-      <form id="feedback-form" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Tên của bạn</label>
-          <input id="fb-name" type="text" required placeholder="Ví dụ: Minh" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Loại góp ý</label>
-            <select id="fb-type" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="Góp ý tính năng">Góp ý tính năng</option>
-              <option value="Báo lỗi bài giải">Báo lỗi bài giải</option>
-              <option value="Khen ngợi">Khen ngợi</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Đánh giá (1 - 5 sao)</label>
-            <select id="fb-rating" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-              <option value="5">5 sao</option>
-              <option value="4">4 sao</option>
-              <option value="3">3 sao</option>
-              <option value="2">2 sao</option>
-              <option value="1">1 sao</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung góp ý</label>
-          <textarea id="fb-content" rows="4" required placeholder="Nhập ý kiến của bạn..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
-        </div>
-        <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
-          Gửi ý kiến
-        </button>
-        <div id="fb-status" class="text-xs font-medium text-emerald-600"></div>
-      </form>
+    <section id="panel-practice" class="card hidden">
+      <h3>Luyện tập nhanh</h3>
+      <p class="muted">Điểm: <strong id="scoreVal">0</strong> • Chuỗi đúng: <strong id="streakVal">0</strong></p>
+      <div id="quizQuestion" style="font-size:18px;font-weight:700;margin:12px 0;"></div>
+      <div class="row">
+        <input id="quizAnswer" placeholder="Nhập đáp án..." />
+        <button id="quizSubmit" class="btn-ok">Kiểm tra</button>
+        <button id="quizNext">Câu mới</button>
+      </div>
+      <p id="quizFeedback" class="muted" style="margin-top:10px;"></p>
     </section>
 
-    <!-- TAB 4: HỘP THƯ ADMIN -->
-    <section id="tab-admin" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-      <div id="admin-pin-setup" class="hidden max-w-md space-y-3">
-        <h2 class="text-base font-bold text-slate-900">Thiết lập mã PIN Admin lần đầu</h2>
-        <p class="text-xs text-slate-600">Hãy tự tạo mã PIN của riêng bạn (từ 4 số trở lên) để bảo vệ Hộp thư Admin.</p>
-        <input id="setup-pin-1" type="password" placeholder="Nhập mã PIN mới" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        <input id="setup-pin-2" type="password" placeholder="Nhập lại mã PIN mới" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        <button id="save-new-pin-btn" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
-          Lưu mã PIN Admin
-        </button>
-        <p id="setup-pin-msg" class="text-xs text-rose-600 font-medium"></p>
-      </div>
+    <section id="panel-feedback" class="card hidden">
+      <h3>Gửi góp ý cho Admin</h3>
+      <textarea id="feedbackText" rows="4" style="width:100%;" placeholder="Viết góp ý của bạn..."></textarea>
+      <div class="row"><button id="sendFeedbackBtn" class="btn-primary">Gửi góp ý</button></div>
+      <p id="feedbackStatus" class="muted"></p>
+    </section>
 
-      <div id="admin-pin-unlock" class="hidden max-w-md space-y-3">
-        <h2 class="text-base font-bold text-slate-900">Mở khóa Hộp thư Admin</h2>
-        <input id="unlock-pin-input" type="password" placeholder="Nhập mã PIN của bạn" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-        <button id="unlock-pin-btn" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
-          Mở khóa
-        </button>
-        <p id="unlock-pin-msg" class="text-xs text-rose-600 font-medium"></p>
+    <section id="panel-password" class="card hidden">
+      <h3>Đổi mật khẩu</h3>
+      <p class="muted">Áp dụng cho tài khoản đang đăng nhập (Admin, Phó Admin hoặc Học sinh).</p>
+      <div class="stack">
+        <input id="oldPassInput" type="password" placeholder="Mật khẩu hiện tại" />
+        <input id="newPassInput" type="password" placeholder="Mật khẩu mới (ít nhất 4 ký tự)" />
+        <input id="confirmPassInput" type="password" placeholder="Nhập lại mật khẩu mới" />
+        <button id="changePassBtn" class="btn-ok">Lưu mật khẩu mới</button>
+        <p id="passStatus" class="muted"></p>
       </div>
+    </section>
 
-      <div id="admin-dashboard" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-          <h2 class="text-base font-bold text-slate-900">Danh sách ý kiến người dùng</h2>
-          <div class="flex items-center gap-2">
-            <input id="change-pin-input" type="password" placeholder="Mã PIN mới" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
-            <button id="change-pin-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">
-              Đổi mã PIN
-            </button>
-          </div>
+    <section id="panel-inbox" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h3>Hộp thư Admin</h3>
+        <div style="display:flex;gap:8px;">
+          <select id="logFilter">
+            <option value="all">Tất cả</option>
+            <option value="signup">Đăng ký</option>
+            <option value="login">Đăng nhập</option>
+            <option value="feedback">Góp ý</option>
+            <option value="password">Đổi mật khẩu</option>
+            <option value="request">Xin phép Ban/Mở ban</option>
+          </select>
+          <button id="clearLogsBtn" class="btn-danger hidden">Xóa nhật ký</button>
         </div>
-        <div id="admin-feedback-list" class="space-y-3"></div>
       </div>
+      <div id="pendingRequestsWrap" class="hidden" style="margin:12px 0;"></div>
+      <div id="mailboxList" style="margin-top:10px;"></div>
+    </section>
+
+    <section id="panel-users" class="card hidden">
+      <h3>Quản lý thành viên</h3>
+      <p class="muted" id="roleHint"></p>
+      <table>
+        <thead>
+          <tr><th>Tài khoản</th><th>Quyền</th><th>Trạng thái</th><th>Thao tác</th></tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
     </section>
   </main>
 
+  <div id="authModal" class="modal-bg">
+    <div class="modal">
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button id="modeLogin" class="btn-primary" style="flex:1;">Đăng nhập</button>
+        <button id="modeSignup" style="flex:1;">Đăng ký</button>
+      </div>
+      <div class="row" style="margin-top:0;"><input id="authUser" placeholder="Tên đăng nhập" /></div>
+      <div class="row"><input id="authPass" type="password" placeholder="Mật khẩu" /></div>
+      <p id="authError" style="color:#fca5a5;font-size:13px;min-height:18px;"></p>
+      <div class="row">
+        <button id="authSubmit" class="btn-ok" style="flex:1;">Xác nhận</button>
+        <button id="authClose">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    (function () {
-      const STORAGE_KEYS = {
-        config: "giasutoan_config_v1",
-        history: "giasutoan_history_v1",
-        pin: "giasutoan_admin_pin_v1",
-        feedbacks: "giasutoan_feedbacks_v1",
-        grade: "giasutoan_grade_v1"
-      };
+    const DB_KEY = 'aigiaitoansieucap_users_v2';
+    const SESSION_KEY = 'aigiaitoansieucap_session_v2';
+    const MAIL_KEY = 'aigiaitoansieucap_mailbox_v2';
+    const REQ_KEY = 'aigiaitoansieucap_requests_v2';
+    const ROOT_ADMIN_USER = 'lebaokhanhadmin';
 
-      const defaultConfig = {
-        aiName: "Gia Sư Toán Khánh",
-        style: "Dễ hiểu, từng bước rõ ràng, khích lệ học sinh",
-        author: "Lê Bảo Khánh",
-        birthYear: "2013",
-        signature: "Khánh",
-        greeting: "Chào bạn! Hãy gửi bài toán từ lớp 1 đến 12 hoặc chụp ảnh đề bài để mình giải chi tiết nhé.",
-        customPrompt: "Trình bày lời giải bằng tiếng Việt rõ ràng từng bước. Dùng công thức LaTeX trong $...$ hoặc $$...$$ khi cần."
-      };
+    const DEFAULT_USERS = [
+      { username: ROOT_ADMIN_USER, passwordHash: btoa('fantotenham100nam'), role: 'admin', banned: false }
+    ];
 
-      function loadJson(key, fallback) {
+    function loadJSON(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+    }
+    function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    let users = loadJSON(DB_KEY, DEFAULT_USERS);
+    users = users.filter(u => u.username.toLowerCase() !== 'admin');
+    if (!users.some(u => u.username.toLowerCase() === ROOT_ADMIN_USER)) {
+      users.unshift(DEFAULT_USERS[0]);
+    }
+    saveJSON(DB_KEY, users);
+
+    let currentUser = loadJSON(SESSION_KEY, null);
+    let mailbox = loadJSON(MAIL_KEY, []);
+    let requests = loadJSON(REQ_KEY, []);
+    let authMode = 'login';
+    let lastBotText = '';
+    let score = 0, streak = 0, currentQuiz = null;
+
+    const nowStr = () => new Date().toLocaleString('vi-VN');
+    const isRootAdmin = () => currentUser && currentUser.role === 'admin';
+    const isViceAdmin = () => currentUser && currentUser.role === 'vice';
+
+    function pushLog(type, text) {
+      mailbox.unshift({ id: Date.now() + Math.random(), type, text, time: nowStr() });
+      saveJSON(MAIL_KEY, mailbox);
+    }
+
+    function roleBadge(role) {
+      if (role === 'admin') return '<span class="badge badge-admin">👑 ADMIN (100%)</span>';
+      if (role === 'vice') return '<span class="badge badge-vice">⭐ PHÓ ADMIN (50%)</span>';
+      return '<span class="badge badge-user">Học sinh</span>';
+    }
+
+    function syncAuthUI() {
+      const fresh = currentUser ? users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase()) : null;
+      if (!fresh || fresh.banned) {
+        currentUser = null;
+        saveJSON(SESSION_KEY, null);
+      } else {
+        currentUser = { username: fresh.username, role: fresh.role };
+        saveJSON(SESSION_KEY, currentUser);
+      }
+
+      const wrap = document.getElementById('userBadgeWrap');
+      const authBtn = document.getElementById('authOpenBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const tabPassword = document.getElementById('tabPassword');
+      const tabInbox = document.getElementById('tabInbox');
+      const tabUsers = document.getElementById('tabUsers');
+      const clearLogsBtn = document.getElementById('clearLogsBtn');
+
+      if (currentUser) {
+        wrap.innerHTML = `${roleBadge(currentUser.role)} <span class="muted">${currentUser.username}</span>`;
+        authBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+        tabPassword.classList.remove('hidden');
+      } else {
+        wrap.innerHTML = '';
+        authBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+        tabPassword.classList.add('hidden');
+      }
+
+      tabInbox.classList.toggle('hidden', !(isRootAdmin() || isViceAdmin()));
+      tabUsers.classList.toggle('hidden', !(isRootAdmin() || isViceAdmin()));
+      clearLogsBtn.classList.toggle('hidden', !isRootAdmin());
+
+      renderInbox();
+      renderUsers();
+    }
+
+    function openAuth(mode) {
+      authMode = mode;
+      document.getElementById('authError').textContent = '';
+      document.getElementById('modeLogin').classList.toggle('btn-primary', mode === 'login');
+      document.getElementById('modeSignup').classList.toggle('btn-primary', mode === 'signup');
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    document.getElementById('authOpenBtn').onclick = () => openAuth('login');
+    document.getElementById('modeLogin').onclick = () => openAuth('login');
+    document.getElementById('modeSignup').onclick = () => openAuth('signup');
+    document.getElementById('authClose').onclick = () => document.getElementById('authModal').classList.remove('open');
+
+    document.getElementById('authSubmit').onclick = () => {
+      const rawUser = document.getElementById('authUser').value.trim();
+      const uLower = rawUser.toLowerCase();
+      const p = document.getElementById('authPass').value;
+      const err = document.getElementById('authError');
+      if (!rawUser || !p) { err.textContent = 'Nhập đầy đủ tên đăng nhập và mật khẩu.'; return; }
+
+      if (authMode === 'signup') {
+        if (users.some(x => x.username.toLowerCase() === uLower)) { err.textContent = 'Tên đăng nhập đã tồn tại.'; return; }
+        users.push({ username: rawUser, passwordHash: btoa(p), role: 'user', banned: false });
+        saveJSON(DB_KEY, users);
+        pushLog('signup', `Tài khoản mới đăng ký: ${rawUser}`);
+        currentUser = { username: rawUser, role: 'user' };
+        saveJSON(SESSION_KEY, currentUser);
+        document.getElementById('authModal').classList.remove('open');
+        syncAuthUI();
+      } else {
+        const found = users.find(x => x.username.toLowerCase() === uLower && x.passwordHash === btoa(p));
+        if (!found) { err.textContent = 'Sai tên đăng nhập hoặc mật khẩu.'; return; }
+        if (found.banned) { err.textContent = 'Tài khoản này đã bị cấm.'; return; }
+        currentUser = { username: found.username, role: found.role };
+        saveJSON(SESSION_KEY, currentUser);
+        pushLog('login', `${found.username} (${found.role}) vừa đăng nhập.`);
+        document.getElementById('authModal').classList.remove('open');
+        syncAuthUI();
+      }
+    };
+
+    document.getElementById('logoutBtn').onclick = () => {
+      currentUser = null;
+      saveJSON(SESSION_KEY, null);
+      syncAuthUI();
+      switchTab('solve');
+    };
+
+    document.getElementById('changePassBtn').onclick = () => {
+      const status = document.getElementById('passStatus');
+      if (!currentUser) { status.textContent = 'Bạn cần đăng nhập trước.'; return; }
+      const oldP = document.getElementById('oldPassInput').value;
+      const newP = document.getElementById('newPassInput').value;
+      const confP = document.getElementById('confirmPassInput').value;
+
+      const userObj = users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
+      if (!userObj || userObj.passwordHash !== btoa(oldP)) {
+        status.textContent = 'Mật khẩu hiện tại không đúng.';
+        return;
+      }
+      if (newP.length < 4) {
+        status.textContent = 'Mật khẩu mới phải có ít nhất 4 ký tự.';
+        return;
+      }
+      if (newP !== confP) {
+        status.textContent = 'Xác nhận mật khẩu mới không khớp.';
+        return;
+      }
+
+      userObj.passwordHash = btoa(newP);
+      saveJSON(DB_KEY, users);
+      pushLog('password', `Tài khoản ${userObj.username} (${userObj.role}) đã đổi mật khẩu.`);
+      document.getElementById('oldPassInput').value = '';
+      document.getElementById('newPassInput').value = '';
+      document.getElementById('confirmPassInput').value = '';
+      status.textContent = 'Đã đổi mật khẩu thành công.';
+    };
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'panel-' + name));
+    }
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+    const FORMULAS = {
+      'hằng đẳng thức': '7 hằng đẳng thức đáng nhớ:\n1. (a+b)² = a² + 2ab + b²\n2. (a-b)² = a² - 2ab + b²\n3. a² - b² = (a-b)(a+b)',
+      'pytago': 'Định lý Pytago: Trong tam giác vuông cạnh huyền c, hai góc vuông a, b:\na² + b² = c²',
+      'hình thang': 'Diện tích hình thang: S = ((a + b) × h) / 2',
+      'tam giác': 'Diện tích tam giác: S = (a × h) / 2',
+      'hình chữ nhật': 'Chu vi: P = (a + b) × 2 | Diện tích: S = a × b',
+      'hình tròn': 'Chu vi: C = 2πr | Diện tích: S = πr²'
+    };
+
+    function solveMath(q) {
+      const low = q.toLowerCase().trim();
+      for (const k of Object.keys(FORMULAS)) {
+        if (low.includes(k)) return FORMULAS[k];
+      }
+
+      const lin = low.replace(/\s+/g, '').match(/^([+-]?\d*)x([+-]\d+)=([+-]?\d+)$/);
+      if (lin) {
+        const a = lin[1] === '' || lin[1] === '+' ? 1 : (lin[1] === '-' ? -1 : Number(lin[1]));
+        const b = Number(lin[2]);
+        const c = Number(lin[3]);
+        const x = (c - b) / a;
+        return `Giải: ${q}\n- Chuyển vế: ${a}x = ${c} - (${b}) = ${c - b}\n- Đáp án: x = ${x}`;
+      }
+
+      const expr = low.replace(/[?=]$/g, '').replace(/×|x/gi, '*').replace(/÷|:/g, '/').replace(/\^/g, '**');
+      if (/^[0-9+\-*/().\s]+$/.test(expr) && /[0-9]/.test(expr)) {
         try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch (err) {
-          return fallback;
-        }
-      }
-
-      function saveJson(key, val) {
-        try {
-          localStorage.setItem(key, JSON.stringify(val));
-        } catch (err) {
-          console.error("Lỗi lưu localStorage:", err);
-        }
-      }
-
-      let config = { ...defaultConfig, ...loadJson(STORAGE_KEYS.config, {}) };
-      let chatHistory = loadJson(STORAGE_KEYS.history, []);
-      let selectedGrade = localStorage.getItem(STORAGE_KEYS.grade) || "Lớp 8";
-      let attachedImageBase64 = null;
-      let lastTriggerTime = 0;
-
-      // Khởi tạo chọn lớp 1 - 12
-      const gradeSelect = document.getElementById("grade-select");
-      for (let i = 1; i <= 12; i++) {
-        const opt = document.createElement("option");
-        opt.value = `Lớp ${i}`;
-        opt.textContent = `Lớp ${i}`;
-        if (`Lớp ${i}` === selectedGrade) opt.selected = true;
-        gradeSelect.appendChild(opt);
-      }
-      gradeSelect.addEventListener("change", () => {
-        selectedGrade = gradeSelect.value;
-        localStorage.setItem(STORAGE_KEYS.grade, selectedGrade);
-      });
-
-      function applyConfigToUI() {
-        document.title = `${config.aiName} - ${config.author}`;
-        document.getElementById("app-title").textContent = `${config.aiName} (${selectedGrade})`;
-        document.getElementById("author-header").textContent =
-          `Tạo bởi ${config.author} • Năm sinh: ${config.birthYear} • Chữ ký: ${config.signature}`;
-        document.getElementById("author-footer").textContent =
-          `Tạo bởi ${config.author} • Năm sinh: ${config.birthYear} • Chữ ký: ${config.signature}`;
-        document.getElementById("ai-name-badge").textContent = config.aiName;
-        document.getElementById("ai-greeting-text").textContent = config.greeting;
-
-        document.getElementById("cfg-ai-name").value = config.aiName;
-        document.getElementById("cfg-style").value = config.style;
-        document.getElementById("cfg-author").value = config.author;
-        document.getElementById("cfg-signature").value = config.signature;
-        document.getElementById("cfg-greeting").value = config.greeting;
-        document.getElementById("cfg-prompt").value = config.customPrompt;
-      }
-
-      function renderMath(container) {
-        if (window.renderMathInElement && container) {
-          try {
-            window.renderMathInElement(container, {
-              delimiters: [
-                { left: "$$", right: "$$", display: true },
-                { left: "$", right: "$", display: false }
-              ],
-              throwOnError: false
-            });
-          } catch (e) {
-            console.warn("KaTeX render warning:", e);
+          const val = Function('"use strict";return(' + expr + ')')();
+          if (typeof val === 'number' && isFinite(val)) {
+            const ans = Number.isInteger(val) ? val : Number(val.toFixed(4));
+            const isComplex = /[()^*/]/.test(expr) && !/^\d+[+\-]\d+$/.test(expr);
+            return isComplex
+              ? `Đề bài: ${q}\nBiểu thức rút gọn: ${expr}\nĐáp án: ${ans}`
+              : `Đề bài: ${q}\nĐáp án: ${ans}`;
           }
-        }
+        } catch {}
       }
+      return `Đề bài: ${q}\nChưa nhận diện được dạng này. Thử phép tính (1+1, (15+25)/4), phương trình (2x+4=10) hoặc từ khóa công thức.`;
+    }
 
-      function renderMessages() {
-        const box = document.getElementById("chat-messages");
-        if (!box) return;
-        box.innerHTML = "";
+    function appendChat(role, text) {
+      const el = document.createElement('div');
+      el.className = 'msg ' + role;
+      el.textContent = text;
+      document.getElementById('chatBox').appendChild(el);
+      document.getElementById('chatBox').scrollTop = 999999;
+    }
 
-        if (!chatHistory.length) {
-          const emptyEl = document.createElement("div");
-          emptyEl.id = "chat-empty-state";
-          emptyEl.className = "text-center text-slate-400 text-sm py-8";
-          emptyEl.textContent = "Chưa có câu hỏi nào. Hãy nhập đề bài hoặc bấm vào câu hỏi gợi ý bên dưới.";
-          box.appendChild(emptyEl);
-          return;
-        }
+    function sendQuestion(q) {
+      const text = (q ?? document.getElementById('questionInput').value).trim();
+      if (!text) return;
+      appendChat('user', text);
+      const ans = solveMath(text);
+      lastBotText = ans;
+      appendChat('bot', ans);
+      document.getElementById('questionInput').value = '';
+    }
 
-        chatHistory.forEach((msg) => {
-          const wrapper = document.createElement("div");
-          wrapper.className = msg.role === "user" ? "flex justify-end" : "flex justify-start";
+    document.getElementById('sendBtn').onclick = () => sendQuestion();
+    document.getElementById('questionInput').onkeydown = e => { if (e.key === 'Enter') sendQuestion(); };
+    document.querySelectorAll('.chip').forEach(c => c.onclick = () => sendQuestion(c.dataset.q));
+    document.getElementById('clearChatBtn').onclick = () => { document.getElementById('chatBox').innerHTML = ''; };
+    document.getElementById('speakBtn').onclick = () => {
+      if (!lastBotText || !('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(lastBotText);
+      u.lang = 'vi-VN';
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    };
 
-          const bubble = document.createElement("div");
-          bubble.className =
-            msg.role === "user"
-              ? "max-w-[82%] rounded-2xl bg-indigo-600 text-white px-4 py-2.5 text-sm shadow-sm space-y-2"
-              : "max-w-[85%] rounded-2xl bg-slate-100 text-slate-800 border border-slate-200 px-4 py-3 text-sm space-y-2";
-
-          if (msg.image) {
-            const img = document.createElement("img");
-            img.src = msg.image;
-            img.alt = "Ảnh câu hỏi";
-            img.className = "max-h-48 rounded-lg border border-white/30 object-contain";
-            bubble.appendChild(img);
-          }
-
-          if (msg.text) {
-            const textDiv = document.createElement("div");
-            textDiv.className = "whitespace-pre-wrap leading-relaxed";
-            textDiv.textContent = msg.text;
-            bubble.appendChild(textDiv);
-          }
-
-          wrapper.appendChild(bubble);
-          box.appendChild(wrapper);
-        });
-
-        renderMath(box);
-        box.scrollTop = box.scrollHeight;
+    function newQuiz() {
+      const a = Math.floor(Math.random() * 15) + 2;
+      const b = Math.floor(Math.random() * 15) + 2;
+      const mode = Math.random() < 0.5 ? 'add' : 'mul';
+      currentQuiz = mode === 'add'
+        ? { q: `${a} + ${b} = ?`, ans: String(a + b) }
+        : { q: `${a} × ${b} = ?`, ans: String(a * b) };
+      document.getElementById('quizQuestion').textContent = currentQuiz.q;
+      document.getElementById('quizAnswer').value = '';
+      document.getElementById('quizFeedback').textContent = '';
+    }
+    document.getElementById('quizSubmit').onclick = () => {
+      if (!currentQuiz) return;
+      const val = document.getElementById('quizAnswer').value.trim();
+      if (val === currentQuiz.ans) {
+        score += 10; streak += 1;
+        document.getElementById('quizFeedback').textContent = 'Chính xác! +10 điểm';
+      } else {
+        streak = 0;
+        document.getElementById('quizFeedback').textContent = `Sai rồi. Đáp án đúng: ${currentQuiz.ans}`;
       }
+      document.getElementById('scoreVal').textContent = score;
+      document.getElementById('streakVal').textContent = streak;
+    };
+    document.getElementById('quizNext').onclick = newQuiz;
 
-      function switchTab(tabName) {
-        document.querySelectorAll(".tab-panel").forEach((el) => el.classList.add("hidden"));
-        const target = document.getElementById(`tab-${tabName}`);
-        if (target) target.classList.remove("hidden");
+    document.getElementById('sendFeedbackBtn').onclick = () => {
+      const t = document.getElementById('feedbackText').value.trim();
+      if (!t) return;
+      const who = currentUser ? currentUser.username : 'Khách';
+      pushLog('feedback', `Góp ý từ ${who}: ${t}`);
+      document.getElementById('feedbackText').value = '';
+      document.getElementById('feedbackStatus').textContent = 'Đã gửi vào Hộp thư Admin.';
+    };
 
-        document.querySelectorAll(".tab-btn").forEach((btn) => {
-          const active = btn.dataset.tab === tabName;
-          btn.classList.toggle("border-indigo-600", active);
-          btn.classList.toggle("text-indigo-600", active);
-          btn.classList.toggle("font-semibold", active);
-          btn.classList.toggle("border-transparent", !active);
-          btn.classList.toggle("text-slate-600", !active);
-        });
+    function renderInbox() {
+      if (!(isRootAdmin() || isViceAdmin())) return;
+      const reqWrap = document.getElementById('pendingRequestsWrap');
+      const pending = requests.filter(r => r.status === 'pending');
 
-        if (tabName === "admin") {
-          refreshAdminPanel();
-        }
-      }
-
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-      });
-
-      // Lời giải mẫu cục bộ khi chưa cấu hình API key riêng
-      function generateLocalMathAnswer(question, grade, hasImage) {
-        const q = (question || "").trim();
-        const lower = q.toLowerCase();
-
-        if (lower.includes("2x^2 - 5x + 3 = 0") || lower.includes("2x² - 5x + 3 = 0")) {
-          return [
-            `Hướng dẫn giải (${grade}):`,
-            `Xét phương trình bậc hai: $2x^2 - 5x + 3 = 0$`,
-            `1. Tính biệt thức $\\Delta = b^2 - 4ac = (-5)^2 - 4 \\cdot 2 \\cdot 3 = 25 - 24 = 1 > 0$.`,
-            `2. Phương trình có hai nghiệm phân biệt:`,
-            `$$x_1 = \\frac{5 + \\sqrt{1}}{2 \\cdot 2} = \\frac{6}{4} = \\frac{3}{2}, \\quad x_2 = \\frac{5 - \\sqrt{1}}{2 \\cdot 2} = \\frac{4}{4} = 1$$`,
-            `Vậy tập nghiệm của phương trình là $S = \\left\\{1; \\frac{3}{2}\\right\\}$.`
-          ].join("\n\n");
-        }
-
-        if (lower.includes("tích phân") && lower.includes("2x + 1")) {
-          return [
-            `Hướng dẫn giải (${grade}):`,
-            `Tính tích phân: $$I = \\int_0^2 (2x + 1)\\,dx$$`,
-            `1. Tìm nguyên hàm của $2x + 1$: $F(x) = x^2 + x$.`,
-            `2. Thay cận trên và cận dưới:`,
-            `$$I = F(2) - F(0) = (2^2 + 2) - (0^2 + 0) = 6 - 0 = 6$$`,
-            `Vậy giá trị tích phân bằng $6$.`
-          ].join("\n\n");
-        }
-
-        if (lower.includes("pytago")) {
-          return [
-            `Giải thích định lý Pytago (${grade}):`,
-            `Trong một **tam giác vuông**, bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông.`,
-            `Nếu tam giác vuông có hai cạnh góc vuông là $a, b$ và cạnh huyền là $c$ thì:`,
-            `$$c^2 = a^2 + b^2$$`,
-            `Ví dụ: Tam giác vuông có hai cạnh góc vuông $3\\text{ cm}$ và $4\\text{ cm}$ thì cạnh huyền là $c = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5\\text{ cm}$.`
-          ].join("\n\n");
-        }
-
-        if (hasImage && !q) {
-          return `Mình đã nhận ảnh bài toán (${grade}). Để nhận diện chữ viết tay/đề bài trong ảnh tự động trên web thực tế, bạn hãy kết nối API AI (như Gemini API) hoặc nhập thêm nội dung đề bài vào ô chat nhé!`;
-        }
-
-        return [
-          `Đề bài (${grade}): "${q || "Bài toán từ ảnh"}"`,
-          `Phong cách: ${config.style}.`,
-          `1. Xác định giả thiết và yêu cầu của đề bài.`,
-          `2. Áp dụng công thức hoặc quy tắc phù hợp với chương trình ${grade}.`,
-          `3. Kiểm tra lại kết quả và đơn vị (nếu có).`,
-          `(Mẹo: Bạn có thể gắn API AI vào hàm solveMathWithAI trong code để giải mọi bài toán tự động).`
-        ].join("\n\n");
-      }
-
-      async function solveMathWithAI(text, imageData) {
-        return generateLocalMathAnswer(text, selectedGrade, Boolean(imageData));
-      }
-
-      async function submitQuestion(rawText, imageData) {
-        const cleanText = (rawText || "").trim();
-        if (!cleanText && !imageData) return;
-
-        switchTab("chat");
-        const emptyEl = document.getElementById("chat-empty-state");
-        if (emptyEl) emptyEl.classList.add("hidden");
-
-        const userMsg = {
-          role: "user",
-          text: cleanText,
-          image: imageData || null
-        };
-        chatHistory.push(userMsg);
-        saveJson(STORAGE_KEYS.history, chatHistory);
-        renderMessages();
-
-        const inputEl = document.getElementById("chat-input");
-        if (inputEl) {
-          inputEl.value = "";
-          inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-        clearAttachedImage();
-
-        try {
-          const reply = await solveMathWithAI(cleanText, imageData);
-          chatHistory.push({ role: "assistant", text: reply });
-        } catch (err) {
-          chatHistory.push({
-            role: "assistant",
-            text: `Câu hỏi của bạn đã được ghi nhận ("${cleanText || "Ảnh bài toán"}"). Đã xảy ra lỗi khi xử lý: ${err.message || err}`
-          });
-        }
-
-        saveJson(STORAGE_KEYS.history, chatHistory);
-        renderMessages();
-      }
-
-      // Gửi từ form
-      document.getElementById("chat-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const text = document.getElementById("chat-input").value;
-        submitQuestion(text, attachedImageBase64);
-      });
-
-      // Xử lý bấm nút gợi ý nhanh (chống lặp 250ms, an toàn try/catch)
-      function handleQuickPromptTrigger(event) {
-        try {
-          const btn = event.target.closest(".quick-prompt-btn, [data-prompt]");
-          if (!btn) return;
-          const now = Date.now();
-          if (now - lastTriggerTime < 250) return;
-          lastTriggerTime = now;
-
-          event.preventDefault();
-          const promptText = btn.getAttribute("data-prompt") || btn.textContent.trim();
-          const inputEl = document.getElementById("chat-input");
-          if (inputEl) {
-            inputEl.value = promptText;
-            inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-          }
-          submitQuestion(promptText, null);
-        } catch (err) {
-          console.error("Lỗi khi bấm gợi ý:", err);
-        }
-      }
-
-      document.addEventListener("pointerup", handleQuickPromptTrigger);
-      document.addEventListener("click", handleQuickPromptTrigger);
-
-      // Chụp ảnh / tải ảnh
-      function handleFileChosen(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          attachedImageBase64 = reader.result;
-          document.getElementById("image-preview-img").src = attachedImageBase64;
-          document.getElementById("image-preview-box").classList.remove("hidden");
-        };
-        reader.readAsDataURL(file);
-      }
-
-      function clearAttachedImage() {
-        attachedImageBase64 = null;
-        document.getElementById("image-preview-img").src = "";
-        document.getElementById("image-preview-box").classList.add("hidden");
-        document.getElementById("camera-input").value = "";
-        document.getElementById("upload-input").value = "";
-      }
-
-      document.getElementById("camera-btn").addEventListener("click", () => {
-        document.getElementById("camera-input").click();
-      });
-      document.getElementById("upload-btn").addEventListener("click", () => {
-        document.getElementById("upload-input").click();
-      });
-      document.getElementById("camera-input").addEventListener("change", (e) => {
-        handleFileChosen(e.target.files[0]);
-      });
-      document.getElementById("upload-input").addEventListener("change", (e) => {
-        handleFileChosen(e.target.files[0]);
-      });
-      document.getElementById("remove-image-btn").addEventListener("click", clearAttachedImage);
-
-      document.getElementById("clear-chat-btn").addEventListener("click", () => {
-        chatHistory = [];
-        saveJson(STORAGE_KEYS.history, chatHistory);
-        renderMessages();
-      });
-
-      // Lưu cấu hình AI
-      document.getElementById("save-cfg-btn").addEventListener("click", () => {
-        config = {
-          ...config,
-          aiName: document.getElementById("cfg-ai-name").value.trim() || defaultConfig.aiName,
-          style: document.getElementById("cfg-style").value.trim() || defaultConfig.style,
-          author: document.getElementById("cfg-author").value.trim() || defaultConfig.author,
-          signature: document.getElementById("cfg-signature").value.trim() || defaultConfig.signature,
-          greeting: document.getElementById("cfg-greeting").value.trim() || defaultConfig.greeting,
-          customPrompt: document.getElementById("cfg-prompt").value.trim() || defaultConfig.customPrompt
-        };
-        saveJson(STORAGE_KEYS.config, config);
-        applyConfigToUI();
-        const statusEl = document.getElementById("cfg-status");
-        statusEl.textContent = "Đã lưu cấu hình AI!";
-        setTimeout(() => { statusEl.textContent = ""; }, 2500);
-      });
-
-      // Góp ý
-      document.getElementById("feedback-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const feedbacks = loadJson(STORAGE_KEYS.feedbacks, []);
-        feedbacks.unshift({
-          id: Date.now(),
-          name: document.getElementById("fb-name").value.trim(),
-          type: document.getElementById("fb-type").value,
-          rating: document.getElementById("fb-rating").value,
-          content: document.getElementById("fb-content").value.trim(),
-          createdAt: new Date().toLocaleString("vi-VN"),
-          read: false
-        });
-        saveJson(STORAGE_KEYS.feedbacks, feedbacks);
-        e.target.reset();
-        const fbStatus = document.getElementById("fb-status");
-        fbStatus.textContent = "Cảm ơn bạn! Ý kiến đã được gửi thành công.";
-        setTimeout(() => { fbStatus.textContent = ""; }, 3000);
-      });
-
-      // Admin PIN tự đặt & Hộp thư Admin
-      function refreshAdminPanel() {
-        const savedPin = localStorage.getItem(STORAGE_KEYS.pin);
-        const setupBox = document.getElementById("admin-pin-setup");
-        const unlockBox = document.getElementById("admin-pin-unlock");
-        const dashBox = document.getElementById("admin-dashboard");
-
-        setupBox.classList.add("hidden");
-        unlockBox.classList.add("hidden");
-        dashBox.classList.add("hidden");
-
-        if (!savedPin) {
-          setupBox.classList.remove("hidden");
-        } else {
-          unlockBox.classList.remove("hidden");
-        }
-      }
-
-      document.getElementById("save-new-pin-btn").addEventListener("click", () => {
-        const p1 = document.getElementById("setup-pin-1").value.trim();
-        const p2 = document.getElementById("setup-pin-2").value.trim();
-        const msg = document.getElementById("setup-pin-msg");
-        if (p1.length < 4) {
-          msg.textContent = "Mã PIN phải có ít nhất 4 ký tự.";
-          return;
-        }
-        if (p1 !== p2) {
-          msg.textContent = "Hai mã PIN nhập lại không khớp.";
-          return;
-        }
-        localStorage.setItem(STORAGE_KEYS.pin, p1);
-        msg.textContent = "";
-        document.getElementById("admin-pin-setup").classList.add("hidden");
-        document.getElementById("admin-dashboard").classList.remove("hidden");
-        renderFeedbackList();
-      });
-
-      document.getElementById("unlock-pin-btn").addEventListener("click", () => {
-        const inputPin = document.getElementById("unlock-pin-input").value.trim();
-        const savedPin = localStorage.getItem(STORAGE_KEYS.pin);
-        const msg = document.getElementById("unlock-pin-msg");
-        if (inputPin === savedPin) {
-          msg.textContent = "";
-          document.getElementById("unlock-pin-input").value = "";
-          document.getElementById("admin-pin-unlock").classList.add("hidden");
-          document.getElementById("admin-dashboard").classList.remove("hidden");
-          renderFeedbackList();
-        } else {
-          msg.textContent = "Mã PIN chưa đúng.";
-        }
-      });
-
-      document.getElementById("change-pin-btn").addEventListener("click", () => {
-        const nextPin = document.getElementById("change-pin-input").value.trim();
-        if (nextPin.length < 4) {
-          alert("Vui lòng nhập mã PIN mới ít nhất 4 ký tự.");
-          return;
-        }
-        localStorage.setItem(STORAGE_KEYS.pin, nextPin);
-        document.getElementById("change-pin-input").value = "";
-        alert("Đã đổi mã PIN Admin thành công!");
-      });
-
-      function renderFeedbackList() {
-        const listEl = document.getElementById("admin-feedback-list");
-        const feedbacks = loadJson(STORAGE_KEYS.feedbacks, []);
-        listEl.innerHTML = "";
-
-        if (!feedbacks.length) {
-          listEl.innerHTML = `<p class="text-sm text-slate-400">Chưa có ý kiến nào từ người dùng.</p>`;
-          return;
-        }
-
-        feedbacks.forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5";
-          card.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-              <span><strong class="text-slate-800">${item.name}</strong> • ${item.type} • ${item.rating} sao</span>
-              <span>${item.createdAt}</span>
+      if (isRootAdmin() && pending.length) {
+        reqWrap.classList.remove('hidden');
+        reqWrap.innerHTML = '<h4>Yêu cầu xin phép từ Phó Admin</h4>' + pending.map(r => `
+          <div class="log-item">
+            <div><strong>${r.by}</strong> xin <strong>${r.action === 'ban' ? 'BAN' : 'MỞ BAN'}</strong> tài khoản <strong>${r.target}</strong> (${r.time})</div>
+            <div style="margin-top:6px;display:flex;gap:8px;">
+              <button class="btn-ok" onclick="decideRequest('${r.id}', true)">Duyệt</button>
+              <button class="btn-danger" onclick="decideRequest('${r.id}', false)">Từ chối</button>
             </div>
-            <p class="text-sm text-slate-800 whitespace-pre-wrap">${item.content}</p>
-          `;
-          listEl.appendChild(card);
-        });
+          </div>
+        `).join('');
+      } else {
+        reqWrap.classList.add('hidden');
       }
 
-      // Nút chia sẻ link
-      document.getElementById("share-btn").addEventListener("click", async () => {
-        const shareText = `${config.aiName} - Tạo bởi ${config.author} (${config.birthYear}), Chữ ký: ${config.signature}\nLink: ${window.location.href}`;
-        try {
-          await navigator.clipboard.writeText(shareText);
-          alert("Đã sao chép thông tin và đường link chia sẻ!");
-        } catch (err) {
-          prompt("Copy đường link chia sẻ:", window.location.href);
-        }
-      });
+      const filter = document.getElementById('logFilter').value;
+      const items = mailbox.filter(m => filter === 'all' || m.type === filter);
+      document.getElementById('mailboxList').innerHTML = items.length
+        ? items.map(m => `<div class="log-item"><span class="muted">${m.time}</span> — ${m.text}</div>`).join('')
+        : '<p class="muted">Chưa có nhật ký.</p>';
+    }
 
-      applyConfigToUI();
-      renderMessages();
-    })();
+    window.decideRequest = (id, approved) => {
+      if (!isRootAdmin()) return;
+      const r = requests.find(x => x.id === id);
+      if (!r || r.status !== 'pending') return;
+      r.status = approved ? 'approved' : 'rejected';
+      if (approved) {
+        const target = users.find(u => u.username === r.target);
+        if (target) target.banned = (r.action === 'ban');
+        saveJSON(DB_KEY, users);
+      }
+      saveJSON(REQ_KEY, requests);
+      pushLog('request', `Admin ${approved ? 'DUYỆT' : 'TỪ CHỐI'} yêu cầu ${r.action} ${r.target} của ${r.by}.`);
+      syncAuthUI();
+    };
+
+    document.getElementById('logFilter').onchange = renderInbox;
+    document.getElementById('clearLogsBtn').onclick = () => {
+      if (!isRootAdmin()) return;
+      mailbox = [];
+      saveJSON(MAIL_KEY, mailbox);
+      renderInbox();
+    };
+
+    function renderUsers() {
+      if (!(isRootAdmin() || isViceAdmin())) return;
+      document.getElementById('roleHint').textContent = isRootAdmin()
+        ? 'Admin (100%): Ban/Mở ban trực tiếp, cấp/thu hồi Phó Admin (tối đa 50%).'
+        : 'Phó Admin (50%): Chỉ được gửi yêu cầu xin phép Admin để Ban/Mở ban học sinh.';
+
+      const tbody = document.getElementById('usersTableBody');
+      tbody.innerHTML = users.map(u => {
+        if (u.username.toLowerCase() === ROOT_ADMIN_USER) {
+          return `<tr><td>${u.username}</td><td>${roleBadge(u.role)}</td><td>Hoạt động</td><td>—</td></tr>`;
+        }
+        const status = u.banned ? '<span style="color:#fca5a5;">Đã cấm</span>' : 'Hoạt động';
+        let actions = '';
+        if (isRootAdmin()) {
+          actions += `<button class="${u.banned ? 'btn-ok' : 'btn-danger'}" onclick="directBan('${u.username}', ${!u.banned})">${u.banned ? 'Mở ban' : 'Ban'}</button> `;
+          if (u.role === 'vice') {
+            actions += `<button onclick="setVice('${u.username}', false)">Gỡ Phó Admin</button>`;
+          } else {
+            actions += `<button class="btn-primary" onclick="setVice('${u.username}', true)">Cấp Phó Admin 50%</button>`;
+          }
+        } else if (isViceAdmin() && u.role === 'user') {
+          actions += `<button onclick="requestBan('${u.username}', ${!u.banned})">Xin phép ${u.banned ? 'Mở ban' : 'Ban'}</button>`;
+        }
+        return `<tr><td>${u.username}</td><td>${roleBadge(u.role)}</td><td>${status}</td><td>${actions}</td></tr>`;
+      }).join('');
+    }
+
+    window.directBan = (username, banned) => {
+      if (!isRootAdmin()) return;
+      const u = users.find(x => x.username === username);
+      if (!u || u.username.toLowerCase() === ROOT_ADMIN_USER) return;
+      u.banned = banned;
+      saveJSON(DB_KEY, users);
+      syncAuthUI();
+    };
+
+    window.setVice = (username, enable) => {
+      if (!isRootAdmin()) return;
+      const u = users.find(x => x.username === username);
+      if (!u || u.username.toLowerCase() === ROOT_ADMIN_USER) return;
+      u.role = enable ? 'vice' : 'user';
+      saveJSON(DB_KEY, users);
+      syncAuthUI();
+    };
+
+    window.requestBan = (target, actionBan) => {
+      if (!isViceAdmin()) return;
+      requests.unshift({
+        id: String(Date.now() + Math.random()),
+        by: currentUser.username,
+        target,
+        action: actionBan ? 'ban' : 'unban',
+        status: 'pending',
+        time: nowStr()
+      });
+      saveJSON(REQ_KEY, requests);
+      pushLog('request', `Phó Admin ${currentUser.username} xin phép ${actionBan ? 'BAN' : 'MỞ BAN'} ${target}.`);
+      syncAuthUI();
+    };
+
+    document.getElementById('shareBtn').onclick = () => {
+      const url = 'https://lebaokhanhdzvl.github.io/gia-su-toan-ai/';
+      navigator.clipboard?.writeText(url);
+      alert('Đã sao chép link: ' + url);
+    };
+
+    newQuiz();
+    syncAuthUI();
   </script>
 </body>
 </html>
+  
+           
